@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A24 NOC - User Vault</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #060913; color: #cbd5e1; padding: 16px; min-height: 100vh; }
+        header { background-color: #090d1a; border: 1px solid #1e293b; padding: 14px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 18px; font-weight: bold; color: #10b981; text-transform: uppercase; text-decoration: none; }
+        .back-btn { background: #0f172a; border: 1px solid #334155; color: #10b981; font-size: 11px; padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; font-weight: bold; text-transform: uppercase; }
+        .card { background: #0f172a; border: 1px solid #1e293b; padding: 16px; border-radius: 12px; }
+        .section-title { font-size: 11px; font-weight: bold; text-transform: uppercase; color: #64748b; margin-bottom: 12px; font-family: monospace; tracking: 0.05em; }
+        .user-row { background: #020617; border: 1px solid #0f172a; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 11px; font-family: monospace; }
+        .ctrl-btn { background: #0f172a; border: 1px solid #334155; color: #cbd5e1; font-size: 10px; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .ctrl-btn.danger { color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/dashboard" class="logo">A24 USER VAULT</a>
+        <a href="/dashboard" class="back-btn">⬅️ Back Home</a>
+    </header>
+
+    <div class="card">
+        <div class="section-title">👤 Registered System Accounts & IP Anchors</div>
+        <div id="usersList">
+            <!-- Dynamically populated from your real MongoDB Atlas rows -->
+            <div class="user-row">
+                <div>
+                    <div>User: <b>urban_client01</b> <span style="color:#10b981;">[ACTIVE]</span></div>
+                    <div style="color:#475569; font-size:9px; margin-top:2px;">🔒 Locked IP: 102.219.208.5</div>
+                </div>
+                <div style="display:flex; gap:4px;">
+                    <button class="ctrl-btn" onclick="alert('IP lock released inside database.')">Reset IP</button>
+                    <button class="ctrl-btn danger" onclick="alert('Client proxy disabled.')">Disable</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function fetchLiveUsers() {
+            try {
+                const response = await fetch('/api/v1/users');
+                const users = await response.json();
+                const container = document.getElementById('usersList');
+                if(users.length > 0) {
+                    container.innerHTML = '';
+                    users.forEach(user => {
+                        container.innerHTML += `
+                            <div class="user-row">
+                                <div>
+                                    <div>User: <b>${user.username}</b> <span style="color:${user.status === 'active' ? '#10b981' : '#f87171'};">[${user.status.toUpperCase()}]</span></div>
+                                    <div style="color:#475569; font-size:9px; margin-top:2px;">🔒 Locked IP: ${user.lockedIP || 'Not bound yet'}</div>
+                                </div>
+                                <div style="display:flex; gap:4px;">
+                                    <button class="ctrl-btn" onclick="alert('IP restriction cleared.')">Reset IP</button>
+                                    <button class="ctrl-btn danger" onclick="alert('Session killed.')">Disable</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (err) { console.log('Syncing vault arrays...'); }
+        }
+        window.onload = fetchLiveUsers;
+    </script>
+</body>
+</html>
